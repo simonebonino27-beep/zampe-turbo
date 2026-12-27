@@ -1,5 +1,5 @@
 // Zampe Turbo: motore, partita, rete e menu. Gli animali 3D stanno in beast.js, i modelli in m/
-import{setup,load,drop,Rig,MOSSE,COLORS,HATS,WEARS}from'./beast.js?v=12270610';
+import{setup,load,drop,Rig,MOSSE,COLORS,HATS,WEARS}from'./beast.js?v=12270616';
 const $=i=>document.getElementById(i);
 const fail=t=>{$('lt').textContent=t};
 let T;
@@ -685,13 +685,15 @@ function minimap(dt){const e=$('map'),on=!G.spec&&['play','count','goal'].includ
  if(inc||o===me){c.beginPath();c.arc(mx,my,21+(inc?4*sin(t*16):0),0,6.3);c.strokeStyle='#ffc247';c.lineWidth=4;c.stroke()}c.save();c.translate(mx,my);c.rotate(Math.atan2(-me.f.x*F,me.f.z*F));c.beginPath();c.moveTo(0,-19);c.lineTo(14,14);c.lineTo(0,7);c.lineTo(-14,14);c.closePath();c.fillStyle='#fff';c.strokeStyle='#1b1114';c.lineWidth=3;c.stroke();c.fill();c.restore();
  dot(bx,by,10,'#1b1114');dot(bx,by,7.5,'#ffe9a8')}
 /* ---------- tutela: se la grafica cede il gioco si riprende da solo ---------- */
-const BUILD='12270610';let lostN=0;
+const BUILD='12270616';let lostN=0;
 function note(e){const t=String(e?.message||e).slice(0,140),w=String(e?.stack||'').match(/(\w+)\.js[^:]*:(\d+):(\d+)/);pref.err=`${BUILD} ${t}${w?' ('+w[1]+' '+w[2]+':'+w[3]+')':''}`;save();return t}
 /* scheda grafica persa: si riparte piu leggeri, dalla stessa partita se si gioca offline */
 $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(lostN++)return;manual=true;note('scheda grafica esaurita con grafica '+pref.qual+' '+rw+'x'+rh);pref.safe=min(2,(pref.safe||0)+1);if(pref.qual==='4k')pref.qual='auto';save();try{if(G.st!=='menu'&&!online()&&G.cfg&&G.cfg.ctx!=='allena')sessionStorage.setItem('zt-re',JSON.stringify(G.cfg.ctx==='torneo'?{torneo:1}:{...G.cfg,teams:G.cfg.teams.map(t=>t.map(s=>({...s})))}))}catch{}UI.wait('Il telefono era al limite, riparto con la grafica più leggera');setTimeout(()=>location.reload(),1300)},false);
 let errN=0;function guard(f){try{f();errN=0}catch(e){console.error(e);if(++errN===3){note(e);UI.toast('Errore: '+pref.err)}if(errN===90&&G.st!=='menu'){UI.quit('home');UI.toast('Partita interrotta da un errore')}}}
-/* pagina vecchia con gioco nuovo o viceversa: si ricarica una volta pulita */
-async function checkBuild(){const h=document.querySelector('meta[name=build]')?.content;if(h===BUILD)return true;try{if(sessionStorage.getItem('zt-b')===BUILD)return true;sessionStorage.setItem('zt-b',BUILD);for(const k of await caches.keys())await caches.delete(k)}catch{}location.replace(location.pathname+'?v='+BUILD+location.hash);return false}
+/* pagina vecchia con gioco nuovo (succede nei minuti dopo un aggiornamento): si aspetta quella giusta e si ricarica */
+async function checkBuild(){const h=()=>document.querySelector('meta[name=build]')?.content;if(h()===BUILD)return true;$('load').hidden=false;$('lt').textContent='Aggiorno il gioco, un attimo';try{for(const k of await caches.keys())await caches.delete(k)}catch{}
+ for(let i=0;i<24;i++){try{const t=await(await fetch(location.pathname+'?u='+BUILD+i,{cache:'reload'})).text(),b=t.match(/name="build" content="(\d+)"/)?.[1];if(b===BUILD||b&&+b>+BUILD){let n=0;try{n=+sessionStorage.getItem('zt-n')||0;sessionStorage.setItem('zt-n',n+1)}catch{}if(n<3){location.replace(location.pathname+'?u='+BUILD+i+location.hash);return false}}}catch{break}await new Promise(r=>setTimeout(r,5000))}
+ /* ultima risorsa: aggiunge i pezzi che mancano e si gioca lo stesso */for(const[id,t]of[['map','canvas'],['sup','div'],['bkl','span'],['btl','span']])if(!$(id)){const e=document.createElement(t);e.id=id;e.hidden=true;$('hud').append(e)}return true}
 function resume(){try{const c=JSON.parse(sessionStorage.getItem('zt-re')||'null');sessionStorage.removeItem('zt-re');if(!c)return;if(c.torneo){flow='tour';if(pref.tour)UI.go('bracket');return}lastCfg=c;startMatch(c)}catch{}}
 /* prepara i materiali prima del fischio, cosi il primo fotogramma non pesa tutto insieme */
 async function warm(){warming=true;try{world.visible=true;await Promise.race([R.compileAsync(S,C),new Promise(r=>setTimeout(r,6000))])}catch{}warming=false}
