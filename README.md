@@ -1,6 +1,6 @@
 # Zampe Turbo
 
-Calcio in arena con 24 animali al posto delle auto. Gira nel browser, su telefono e computer, senza installare niente.
+Calcio arcade con 24 animali: possesso palla, passaggi, contrasti, portieri e una mossa finale con filmato per ognuno. Gira nel browser, su telefono e computer, senza installare niente.
 
 ## Metterlo online con GitHub Pages
 
@@ -31,13 +31,15 @@ Una volta installato parte a schermo intero, in orizzontale, e da solo funziona 
 | | Telefono | Tastiera |
 |---|---|---|
 | Muovi | levetta | WASD o frecce |
-| Tira: la mossa del tuo animale, verso la levetta o verso la porta | Tira | F, E o Invio |
-| Salta, tieni premuto per andare più su | Salta | Spazio |
-| Scatto, anche in aria verso la palla | Scatto | Maiusc |
+| Tira, con la levetta di lato scegli l'angolo | Tira | F, E o Invio |
+| Contrasta, quando la palla ce l'hanno loro | stesso tasto | F, E o Invio |
+| Mossa finale, con l'anello pieno e la palla | stesso tasto | F, E o Invio |
+| Passa, o chiama la palla se ce l'ha un compagno. Da soli: allungo | Passa | Maiusc o Q |
+| Salta, evita i contrasti | Salta | Spazio |
 | Telecamera | icona in alto | C |
 | Pausa | icona in alto | P o Esc |
 
-La telecamera guarda sempre la porta avversaria, quindi la levetta punta sempre nello stesso verso. L'icona in alto la cambia. Con la levetta spinta il salto è un balzo in avanti, da fermo è verticale. Secondo salto vicino alla palla: tiro al volo.
+Passaggi, contrasti, tiri e gol riempiono l'anello del tasto grande. Il portiere si sceglie in *Animali > Mettilo in porta*.
 
 Supplementari: un minuto, chi segna vince. Se resta pari passa chi ha tirato di più in porta.
 

@@ -74,6 +74,8 @@ function hatMesh(k){const g=new T.Group(),a=(geo,m,x=0,y=0,z=0,rx=0,rz=0)=>{cons
 /* ---------- la mossa di ogni animale: c carica, k colpo, g giro completo (0-1), S lato ----------
    F/H zampe davanti/dietro [spalla, gomito, polso, apertura] in carica e nel colpo. A aggiunge una rotazione, R impenna. o muove tutto il corpo */
 export const MOSSE={
+tuffo:['in tuffo',(r,c,k,g,S,o)=>{const w=c+k;o.z=-S*1.2*w;o.y=S*.25*w;o.x=-.15*w;o.py=.15*w;for(const n of['L','R']){r.F(n,[-2.2,.2,0,.15],[-2.65,.05,-.2,.1]);r.H(n,[-.3,1.0,-.4,.1],[.55,.3,.1,.15])}r.A('nk',-.3*w,0,0);r.A('pcL',0,0,.8*w);r.A('pcR',0,0,-.8*w)}],
+scivola:['in scivolata',(r,c,k,g,S,o)=>{const w=min(1,c+k),q=r.croc?.15:r.type==='pesante'?.55:1;o.py=-.5*w*q;o.x=-.2*w*q;o.z=S*.28*w*q;o.pz=.35*k;const a=S>0?'L':'R',b=S>0?'R':'L';r.F(a,[-1.1,.4,.1,.15],[-1.55,.05,-.25,.1]);r.F(b,[-.5,1.0,.3,.1],[-.9,.7,.2,.15]);r.H(a,[-.7,1.3,-.5,.1],[-.9,.9,-.3,.2]);r.H(b,[.5,.4,0,.1],[.75,.35,.1,.15]);r.A('nk',.15*w,0,0);r.A(S>0?'pcL':'pcR',-.4*w,0,S*.7*w)}],
 squalo:['di pinna',(r,c,k,g,S,o)=>{o.y=S*(-.95*c+1.15*k);o.z=S*(.35*c-.75*k);o.py=.35*k;o.cy=-.28;r.A(S>0?'pcL':'pcR',-.5*k,S*(.5*c-1.0*k),S*(1.0*c+.35*k));r.A(S>0?'pcR':'pcL',0,0,-S*.5*k);r.A('hd',0,S*.4*k,0);for(const n of['t1','t2','t3'])r.A(n,0,S*(.25*c-.35*k),0)}],
 tigre:['con due zampe',(r,c,k,g,S,o)=>{r.R(.95*c+.38*k);r.F('L',[-1.5,1.5,.6,.25],[-1.35,.05,-.35,-.12]);r.F('R',[-1.5,1.5,.6,.25],[-1.35,.05,-.35,-.12]);o.pz=.55*k-.15*c;r.A('nk',.35*c,0,0);r.A('hd',.25*c-.1*k,0,0)}],
 volpe:['di coda',(r,c,k,g,S,o)=>{o.y=S*PI*2*g;o.py=.35*(c+k);for(let i=1;i<6;i++)r.A('t'+i,-.12*k,S*(.35*c-.3*k),0);r.F('L',[.35,.3,0,.25],[.5,.2,0,.4]);r.F('R',[.35,.3,0,.25],[.5,.2,0,.4]);r.A('hd',0,S*.5*k,0)}],
@@ -120,7 +122,7 @@ export class Rig{
  R(q){q*=.74;this.A('hip',-q,0,0);for(const s of['L','R']){this.A('h1'+s,q*.8,0,0);this.A('h3'+s,q*.15,0,0)}}
  C(q){for(const s of['L','R']){this.A('f1'+s,.6*q,0,0);this.A('f2'+s,-.8*q,0,0);this.A('h1'+s,-.5*q,0,0);this.A('h2'+s,.9*q,0,0)}}
  demo(){this.dm=0;this.hs=-this.hs}
- pose(dt,st){let p=st.mv>=0?st.mv:-1;if(p<0&&this.dm>=0){this.dm+=dt/.8;if(this.dm>=1)this.dm=-1;else p=this.dm}this.ma=null;this.mt=null;const M=p>=0&&p<1&&MOSSE[this.id];const o={x:0,y:0,z:0,py:0,pz:0};
+ pose(dt,st){let p=st.mv>=0?st.mv:-1;if(p<0&&this.dm>=0){this.dm+=dt/.8;if(this.dm>=1)this.dm=-1;else p=this.dm}if(p>=1)p=-1;this.ma=null;this.mt=null;const M=p>=0&&p<1&&MOSSE[st.mid||this.id];const o={x:0,y:0,z:0,py:0,pz:0};
   if(M){this.ma={};this.mt={};this.mc=this.ss(0,.2,p)*(1-this.ss(.22,.38,p));this.mk=this.ss(.22,.38,p)*(1-this.ss(.56,.97,p));M[1](this,this.mc,this.mk,this.ss(.05,.8,p),this.hs,o)}
   /* balzo: disteso in avanti in salita, zampe pronte a terra in discesa */
   this.lp=lp(this.lp||0,!M&&!st.on?cl((st.leap||0)/11):0,1-exp(-dt*16));if(!M&&this.lp>.02&&!this.shark){this.mt={};const r=this.ss(-9,6,st.vy),w=this.lp*.95,k=this.croc?.45:this.type==='pesante'?.62:1,L=(a,b)=>a.map((v,i)=>(v+(b[i]-v)*r)*(i?1:k));
