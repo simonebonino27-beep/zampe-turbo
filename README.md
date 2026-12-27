@@ -1,0 +1,41 @@
+# Zampe Turbo
+
+Calcio in arena con 24 animali al posto delle auto. Gira nel browser, su telefono e computer, senza installare niente.
+
+## Metterlo online con GitHub Pages
+
+1. Crea un repository su GitHub, pubblico.
+2. Estrai lo zip e carica **il contenuto della cartella** (non lo zip) con *Add file > Upload files*. `index.html` deve stare nella radice del repository.
+3. Vai in *Settings > Pages*, scegli *Deploy from a branch*, ramo `main`, cartella `/ (root)`, e salva.
+4. Dopo un paio di minuti il gioco è su `https://TUO-NOME.github.io/NOME-REPO/`.
+
+Aprire `index.html` con un doppio clic non funziona: i browser bloccano i moduli dai file locali. Per provarlo sul computer: `python3 -m http.server` nella cartella, poi `http://localhost:8000`.
+
+## Giocare con gli amici
+
+*Online > Crea una stanza*, poi manda il codice di 5 cifre o il link di invito. Fino a 8 persone, partita o torneo, i posti vuoti li prendono i bot.
+
+- Chi crea la stanza fa da host: la partita gira sul suo dispositivo, quindi deve tenere il gioco aperto in primo piano. Se esce, la stanza si chiude.
+- Il collegamento è diretto tra i giocatori (WebRTC). Per trovarsi usano il servizio gratuito di PeerJS, che è di terzi e non ha garanzie.
+- Con alcune reti mobili o aziendali il collegamento diretto può fallire. Di solito basta passare al Wi-Fi.
+
+## Comandi
+
+| | Telefono | Tastiera |
+|---|---|---|
+| Muovi | levetta | WASD o frecce |
+| Salta, tieni premuto per andare più su | Salta | Spazio |
+| Scatto, anche in aria verso la palla | Scatto | Maiusc |
+| Telecamera | icona in alto | C |
+| Pausa | icona in alto | P o Esc |
+
+Capriola: due salti con la levetta spinta. Levetta appena indietro: indietreggi guardando la palla.
+
+## File
+
+- `index.html` interfaccia
+- `game.js` motore, fisica, partite, torneo, online. Statistiche e hitbox degli animali sono nell'elenco `KIND`
+- `beast.js` pelo, pelle, animazioni, skin e accessori
+- `m/` modelli 3D, `c/` ritratti, `lib/` three.js 0.160 e PeerJS (licenza MIT)
+
+I progressi (bacche, sblocchi, coppe) restano nel browser di ciascuno. Se cambi dispositivo o cancelli i dati del browser, si riparte da zero.

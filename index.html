@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Zampe Turbo</title>
+<meta name="claude:search" content="Zampe Turbo, gioco 3D di calcio in arena con 24 animali realistici al posto delle auto. Partita veloce 1 contro 1, 2 contro 2 o 3 contro 3 contro i bot, torneo a otto squadre con tabellone, stanze online tra amici con codice, allenamento. Si sbloccano animali, colori, cappelli, mantelli e scie con le bacche vinte giocando. Scatti, salti, capriole, corsa sui muri, replay dei gol. Comandi touch o tastiera.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1420"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Outfit:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff1d6;--night:#2a1420;--a:#ff5a3c;--b:#19d3c5;--sun:#ffc94a;--pa:#fff1d6;--it:#2a1420;--pn:#2a1420ee}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#5a2f38;color:var(--ink);font:500 16px/1.35 Outfit,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left)}
+#app.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.big,h1,#score b{font-family:"Dela Gothic One",Outfit,sans-serif;font-weight:400}
+button,input{font:700 16px Outfit,system-ui,sans-serif;color:inherit;border:0;padding:0}button{cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}p,h2,h3,ul,ol{margin:0;padding:0;list-style:none}
+.co{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#ffb020 55%,#c76a08);vertical-align:-.08em;margin-right:.28em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<canvas id="c" aria-label="Scena 3D: nel menu trascina per girare l'animale"></canvas>
+
+<style>
+#load{position:absolute;inset:0;z-index:9;background:#5a2f38;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center}
+#load h1{font-size:44px;line-height:1;margin:0;color:var(--sun)}#load i{display:block;width:220px;height:8px;border-radius:9px;background:#0004;overflow:hidden}#load u{display:block;height:100%;width:4%;background:var(--sun);transition:width .3s}
+#menu{position:absolute;inset:0;pointer-events:none}#menu button,#menu input,#album,.pan{pointer-events:auto}
+.scr{position:absolute;inset:calc(var(--st) + 60px) calc(var(--sr) + 14px) calc(var(--sb) + 10px) calc(var(--sl) + 14px)}
+#bar{position:absolute;left:calc(var(--sl) + 14px);right:calc(var(--sr) + 14px);top:calc(var(--st) + 8px);height:44px;display:flex;align-items:center;gap:8px;z-index:2}
+#back,#gear{width:44px;height:44px;border-radius:12px;background:var(--pa);color:var(--it);display:grid;place-items:center;flex:none}#bar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#ti{font:400 22px/1 "Dela Gothic One",sans-serif;white-space:nowrap;text-shadow:0 2px 12px #2a1420}
+.pill{height:36px;border-radius:10px;background:var(--pn);padding:0 12px;display:flex;align-items:center;font-weight:800;font-variant-numeric:tabular-nums}#cupw svg{width:18px;height:18px;margin-right:6px;stroke:var(--sun)}.sp{flex:1}
+.cta{position:absolute;right:0;bottom:0;min-width:200px;min-height:58px;padding:6px 20px;border-radius:14px;background:var(--a);color:#2a0710;font:400 20px/1.1 "Dela Gothic One",sans-serif;transition:transform .1s}.cta:active,.slab:active{transform:scale(.97)}.cta.in{position:static;width:100%;min-height:50px;font-size:17px}.cta.buy{background:var(--sun);color:var(--it)}.cta:disabled{filter:saturate(.25) brightness(.75)}
+.sm{min-height:44px;border-radius:11px;background:#fff1d622;padding:0 12px;font-size:14px}
+.pan{position:absolute;left:0;top:0;bottom:0;width:min(560px,66%);background:var(--pn);border-radius:16px;padding:11px 13px;overflow:hidden;display:flex;flex-direction:column;gap:7px}
+.pan h2{font:800 14px/1.2 Outfit,sans-serif;color:#f1c9a5}.hint{font-size:14px;line-height:1.35;color:#ecd3bd}
+.seg{display:flex;flex-wrap:wrap;gap:5px}.seg button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:10px;background:#fff1d61c;font-size:14px;white-space:nowrap}.seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--pa);color:var(--it)}
+/* home */
+#s-home{top:calc(var(--st) + 8px)}#s-home h1{margin:0;font-size:clamp(30px,8vmin,44px);line-height:.95;color:var(--sun);text-shadow:0 3px 18px #2a1420aa}
+#s-home nav{position:absolute;left:0;bottom:0;width:286px;display:grid;gap:7px}
+.slab{min-height:62px;text-align:left;padding:8px 18px;border-radius:12px;background:var(--pn);display:grid;align-content:center;transition:transform .12s}.slab b{font:400 19px/1.15 "Dela Gothic One",sans-serif}.slab small{font:500 13px/1.25 Outfit,sans-serif;opacity:.85}
+.slab.hot{min-height:78px;background:var(--a);color:#2a0710}.slab.hot b{font-size:24px}.slab.hot small{opacity:1}
+#s-home .side{position:absolute;right:0;bottom:0;display:flex;gap:8px}.tile{height:74px;border-radius:13px;background:var(--pa);color:var(--it);display:flex;align-items:center;gap:8px;padding:0 14px 0 8px;text-align:left}.tile img{height:84px;width:62px;object-fit:cover;object-position:30% 50%;align-self:end}.tile svg{width:40px;height:40px;fill:none;stroke:var(--a);stroke-width:2;stroke-linejoin:round;margin-left:4px}.tile b{display:block;font-weight:800;font-size:16px}.tile small{font:500 13px/1.2 Outfit,sans-serif}
+/* formato */
+.fmt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.fmt button{border-radius:12px;background:#fff1d61c;padding:8px;display:grid;justify-items:center;gap:3px}.fmt b{font:400 17px/1.1 "Dela Gothic One",sans-serif}.fmt small{font:500 13px/1.2 Outfit,sans-serif}.fmt button[aria-pressed=true]{background:var(--sun);color:var(--it)}
+.pitch{height:42px;border-radius:5px;background:#3f8a2f;border:2px solid #fff9;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;padding:3px}.pitch u{width:8px;height:8px;border-radius:50%;background:var(--a)}.pitch u:nth-child(even){background:var(--b)}.p1{width:46px;height:32px;margin:7px 0}.p2{width:62px;height:40px;margin:3px 0}.p3{width:80px}
+.lr{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:6px}
+/* selezione */
+#card{--c:#2c86b5;position:absolute;left:0;top:0;width:234px;background:var(--pa);color:var(--it);border-radius:14px;padding:5px}#card>div{border-radius:10px;padding:5px 10px}
+#card .hd{background:var(--c);color:#fff;display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;transition:background .25s}#card .hd b{font-size:24px;line-height:1;grid-row:span 2}#card .hd span{font:400 17px/1.05 "Dela Gothic One",sans-serif}#card .hd small{font-size:13px;line-height:1.2;font-weight:700}
+#bars div{display:grid;grid-template-columns:58px 1fr 24px;gap:7px;align-items:center;font-size:13px;line-height:17px}#bars i{height:8px;border-radius:3px;background:#2a142022;overflow:hidden}#bars u{display:block;height:100%;background:var(--c);transition:width .35s,background .25s}#bars b{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#tal{padding-top:1px!important;font-size:13px;line-height:1.28}#tal b{font-weight:800}#hbx{display:block;font-weight:700}#fa{display:none}
+#album{position:absolute;left:0;right:216px;bottom:0;overflow-x:clip;border-radius:9px;touch-action:none}#strip{display:flex;gap:7px;align-items:end;width:max-content}
+.fig{width:84px;flex:none;background:var(--pa);border-radius:9px;padding:4px 4px 0;color:var(--it);transition:transform .22s cubic-bezier(.2,1.6,.4,1);box-shadow:0 3px 9px #2a142055}.fig span{display:block;height:58px;background:var(--c);border-radius:6px;position:relative}
+.fig img{position:absolute;left:50%;bottom:0;width:86%;height:auto;transform:translateX(-50%);border-radius:0 0 6px 6px;pointer-events:none}.fig b{display:block;font:700 13px/21px Outfit,sans-serif;text-align:center;overflow:hidden;white-space:nowrap}
+.fig.lk span{background:#8c7b78}.fig.lk img{filter:brightness(.35) saturate(.5)}.fig[aria-pressed=true]{transform:translateY(-8px) rotate(-2deg) scale(1.06);background:var(--sun);z-index:2;position:relative}
+#pickSt{position:absolute;right:0;bottom:66px;width:200px;background:var(--pn)}
+/* stile */
+#s-style .pan{width:min(420px,52%)}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.tabs button{min-height:44px;border-radius:10px;background:#fff1d61c;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid button{min-height:56px;border-radius:11px;background:#fff1d61c;padding:5px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;line-height:1.15}.grid b{font-weight:700}.grid small{font-weight:800;font-size:13px;color:var(--sun)}.sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff8}.grid button[aria-pressed=true]{background:var(--pa);color:var(--it)}.grid button[aria-pressed=true] small{color:#a34a00}
+/* online */
+#s-online .pan{width:calc(50% - 5px);max-width:400px}#s-online .pad5{left:auto;right:0}#nmI{height:46px;border-radius:11px;background:#fff1d6;color:var(--it);padding:0 14px;font-size:17px;user-select:text;-webkit-user-select:text}
+#cod,.room output{font:400 27px/1 "Dela Gothic One",sans-serif;letter-spacing:.14em;color:var(--sun)}#cod{text-align:center}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:1}.keys button{min-height:34px;border-radius:9px;background:#fff1d61c;font-size:19px}
+.room{display:flex;justify-content:space-between;align-items:center}.room small{display:block;font-size:13px}.sqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}.sqs ul{border-radius:11px;background:#fff1d614;padding:7px}.sqs h3{font:800 14px/1.2 Outfit,sans-serif;color:var(--c);margin-bottom:4px}.sqs li{display:flex;align-items:center;gap:7px;height:36px;font-size:15px}.sqs li img{width:30px;height:34px;object-fit:cover;object-position:30% 40%}.sqs .me b{color:var(--sun)}.sqs .bt{opacity:.55;padding-left:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto}
+#s-lobby .pan{width:calc(56% - 5px)}#s-lobby .opt{left:auto;right:0;width:calc(44% - 5px);bottom:68px}.opt .big{font-size:21px;line-height:1.15}#s-lobby .cta{width:calc(44% - 5px)}#s-lobby .opt{gap:5px;padding:8px 11px}#s-lobby .opt .seg{gap:4px}#s-lobby .opt .seg button{min-height:41px}
+/* tabellone */
+#s-bracket .pan{width:100%;bottom:68px;flex-direction:row;gap:12px}.br ol{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:5px;max-width:300px}.br h3{font:800 14px/1.2 Outfit,sans-serif;color:#f1c9a5}.br li{border-radius:10px;background:#fff1d614;overflow:hidden}.br li.now{outline:3px solid var(--sun)}.br li div{display:flex;align-items:center;gap:6px;height:25px;padding-right:9px;font-size:14px}.br li img{width:26px;height:25px;object-fit:cover;object-position:30% 35%}.br li b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.br li s{text-decoration:none;font-weight:800}.br .out{opacity:.45}.br .me b{color:var(--sun)}.br .q{padding-left:9px;opacity:.5}.win{position:absolute;left:0;bottom:14px;right:216px;font-size:17px;text-shadow:0 1px 8px #2a1420}
+/* verticale */
+.port .pan,.port #s-style .pan{width:100%;bottom:70px}.port .cta{left:0;width:100%}.port #s-home h1{font-size:40px}.port #s-home nav{width:100%;bottom:84px}.port #s-home .side{left:0}.port .tile{flex:1}
+.port #card{width:100%;top:auto;bottom:186px}.port #bars{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.port #album{right:0;bottom:66px}.port #pickSt{left:0;right:auto;width:110px;bottom:0;height:58px}.port #pickGo{left:118px;width:auto;right:0;min-width:0}.port #s-style .pan{top:46%}
+.port #s-online .pan{width:100%;max-width:none;bottom:auto;position:relative;margin-bottom:10px}.port #s-lobby .pan{width:100%;bottom:44%}.port #s-lobby .opt{top:57%;bottom:68px}.port #s-lobby .cta{width:100%}.port #s-bracket .pan{gap:7px;padding:10px 8px;bottom:120px}.port .br li div{font-size:13px;padding-right:5px}.port .br li img{display:none}.port .br li div{padding-left:6px}.port .win{right:0;bottom:74px}.port #ti{font-size:18px}
+@media(min-height:600px) and (min-width:900px){#app:not(.port) .fig{width:104px}#app:not(.port) .fig span{height:80px}#app:not(.port) #fa{display:block;margin-top:4px;opacity:.8}}
+</style>
+<div id="load"><h1>Zampe<br>Turbo</h1><i><u id="lb"></u></i><p id="lt">Sveglio gli animali</p></div>
+<div id="menu" hidden>
+ <div id="bar"><button id="back" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="ti"></div><div class="sp"></div>
+  <div class="pill" id="cupw"><svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 15v4M8 20h8"/></svg><span id="cups"></span></div><div class="pill"><i class="co"></i><span id="coins"></span></div>
+  <button id="gear" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+ <section class="scr" id="s-home"><h1>Zampe<br>Turbo</h1>
+  <nav><button class="slab hot" id="nQ"><b>Partita veloce</b><small>1v1, 2v2 o 3v3 contro i bot</small></button><button class="slab" id="nTour"><b>Torneo</b><small></small></button><button class="slab" id="nOn"><b>Online</b><small>Stanza privata con gli amici</small></button><button class="slab" id="nTr"><b>Allenamento</b><small>Campo libero, vedi le hitbox</small></button></nav>
+  <div class="side"><button class="tile" id="hAn"></button><button class="tile" id="hSt"><svg viewBox="0 0 24 24"><path d="M3 17c3 2.500 15 2.500 18 0M6 16l1.500-9c3-1.500 6-1.500 9 0l1.500 9M6.500 13c3.500 1.500 7.500 1.500 11 0"/></svg><span><b>Stile</b><small>Colori, cappelli, scie</small></span></button></div></section>
+ <section class="scr" id="s-setup" hidden></section>
+ <section class="scr" id="s-select" hidden>
+  <div id="card"><div class="hd"><b class="big" id="no"></b><span id="nm"></span><small id="ro"></small></div><div id="bars"></div><div id="tal"><b id="tn"></b> <span id="td"></span><span id="hbx"></span><div id="fa"></div></div></div>
+  <div id="album"><div id="strip"></div></div><button class="sm" id="pickSt">Stile</button><button class="cta" id="pickGo"></button></section>
+ <section class="scr" id="s-style" hidden></section><section class="scr" id="s-online" hidden></section><section class="scr" id="s-lobby" hidden></section><section class="scr" id="s-bracket" hidden></section>
+</div>
+
+<style>
+#hud{position:absolute;inset:0;pointer-events:none}
+#score{position:absolute;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);display:flex;font-size:26px;line-height:44px;text-align:center;border-radius:12px;overflow:hidden}
+#score b{width:54px}#sa{background:var(--a);color:#2a0710}#sb{background:var(--b);color:#02302f}#tm{background:var(--pa);color:var(--it);width:84px;font:800 23px/44px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+#top{position:absolute;top:calc(var(--st) + 8px);right:calc(var(--sr) + 10px);display:flex;gap:6px}.port #top{flex-direction:column}#top button{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:var(--pa);color:var(--it);display:grid;place-items:center}#top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#fps{position:absolute;top:calc(var(--st) + 10px);left:calc(var(--sl) + 12px);font-size:13px;line-height:1.25;text-shadow:0 1px 4px #000a;font-variant-numeric:tabular-nums}
+#train{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 50px);display:flex;gap:6px}#train button{pointer-events:auto;min-height:44px;border-radius:11px;padding:0 12px;background:var(--pn);font-size:14px}#train [aria-pressed=true]{background:var(--sun);color:var(--it)}
+#msg{position:absolute;top:20%;left:0;right:0;text-align:center;font-size:clamp(38px,12vmin,92px);line-height:1.05;text-shadow:0 5px 30px #30082acc;transition:transform .18s,opacity .18s;opacity:0;transform:scale(1.5)}#msg.on{opacity:1;transform:none}#msg small{display:block;font:700 18px Outfit,sans-serif}
+#tags b{position:absolute;left:0;top:0;font-size:14px;line-height:22px;padding:0 9px;border-radius:7px;white-space:nowrap}.ta{background:var(--a);color:#2a0710}.tb{background:var(--b);color:#02302f}
+.pad{position:absolute;pointer-events:auto;touch-action:none}#stick{left:0;bottom:0;width:48%;height:66%}
+#ring{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;border:3px solid #ffffff70;background:#ffffff14;left:calc(var(--sl) + 96px);bottom:calc(var(--sb) + 30px)}#ring i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff1d6d9}#ring.idle{margin:0 0 0 -62px}
+.act{border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;box-shadow:0 4px 18px #1d103066}.act.dn{filter:brightness(1.25);scale:.94}
+#bj{width:92px;height:92px;background:#fff1d6dd;color:var(--it);right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 118px)}#bt{width:112px;height:112px;right:calc(var(--sr) + 82px);bottom:calc(var(--sb) + 14px);color:var(--it);background:radial-gradient(closest-side,var(--sun) 76%,#0000 78%),conic-gradient(#fff calc(var(--v)*1%),#2a1420a0 0)}#bt span{text-align:center;line-height:1}#bt i{font-style:normal}#bt.lo{filter:saturate(.35) brightness(.8)}#bt span b{display:block;font:400 24px "Dela Gothic One",sans-serif}
+#arr{position:absolute;left:0;top:0;width:0;height:0;border:13px solid #0000;border-left:24px solid var(--sun);margin:-13px}
+#rep{position:absolute;bottom:calc(var(--sb) + 16px);left:50%;transform:translateX(-50%);background:var(--pa);color:var(--it);padding:9px 16px;border-radius:10px;font-weight:700;white-space:nowrap}
+.dlg{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#2a142088;z-index:5}.dlg>div{background:var(--pa);color:var(--it);padding:14px 16px;border-radius:18px;width:min(560px,100%);display:grid;gap:8px;text-align:center;max-height:100%;overflow:auto}
+.dlg .big{font-size:27px;line-height:1.1}.dlg button.w{min-height:46px;border-radius:12px;background:#2a142018}.dlg button.m{min-height:50px;border-radius:12px;background:var(--a);color:#2a0710}.dlg p{font-size:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dlg .seg button{background:#2a142014}.dlg .seg button[aria-pressed=true]{background:var(--it);color:var(--pa)}.dlg label{display:grid;gap:4px;text-align:left;font-weight:700;font-size:14px}
+#end .top{display:flex;align-items:center;justify-content:center;gap:14px}#esc{display:flex;border-radius:11px;overflow:hidden;font:400 24px/42px "Dela Gothic One",sans-serif}#esc b{width:50px;font-weight:400}#es{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px}#es li{display:flex;align-items:center;gap:6px;border-radius:9px;background:#2a14200f;border:2px solid var(--c);font-size:14px;height:36px;padding-right:9px;text-align:left}#es img{width:30px;height:32px;object-fit:cover;object-position:30% 40%}#es b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#eg{font-weight:800;font-size:17px}.cup{color:#a34a00;font-size:18px!important}#eb{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#toast{position:absolute;top:calc(var(--st) + 62px);left:50%;transform:translate(-50%,-90px);background:var(--sun);color:var(--it);font-weight:700;padding:10px 16px;border-radius:11px;transition:transform .25s;z-index:8;text-align:center;max-width:90%;pointer-events:none}#toast.on{transform:translate(-50%,0)}
+#wait{position:absolute;inset:0;z-index:7;background:#2a1420cc;display:grid;place-items:center;font-size:24px}
+@media(pointer:fine){#stick,.act{opacity:.55}}
+</style>
+<div id="hud" hidden>
+ <div id="tags"><b></b><b></b><b></b><b></b><b></b><b></b></div><div id="fps"></div>
+ <div id="score"><b id="sa">0</b><span id="tm">2:00</span><b id="sb">0</b></div>
+ <div id="top"><button id="cam" aria-label="Cambia telecamera"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 11l7-4v10l-7-4"/></svg></button><button id="pau" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+ <div id="train" hidden><button id="tR">Rimetti la palla</button><button id="tH" aria-pressed="false">Hitbox</button></div>
+ <div id="msg" class="big" role="status"></div><div id="arr" hidden></div>
+ <div id="ctl"><div class="pad" id="stick"><div id="ring" class="idle"><i></i></div></div><button class="pad act" id="bj">Salta</button><button class="pad act" id="bt"><span><i id="btl">Scatto</i><b id="bv">×1</b></span></button></div>
+ <div id="rep" hidden>Replay</div>
+</div>
+<div class="dlg" id="pause" hidden><div><div class="big">Pausa</div>
+ <p>Tieni premuto Salta per andare più in alto. Salta due volte con la levetta spinta per la capriola. Scatto funziona anche in aria e punta la palla. Levetta appena indietro: indietreggi guardandola.</p>
+ <button class="m" id="res">Riprendi</button><div class="two"><button class="w" id="snd">Audio: sì</button><button class="w" id="full">Schermo intero</button></div><div class="two"><button class="w" id="po">Impostazioni</button><button class="w" id="quit">Menu principale</button></div></div></div>
+<div class="dlg" id="end" hidden><div><div class="top"><div class="big" id="et"></div><div id="esc"></div></div><ul id="es"></ul><div id="eg"></div><div id="eb"></div></div></div>
+<div class="dlg" id="opts" hidden style="z-index:6"><div><div class="big">Impostazioni</div>
+ <label>Comandi<span class="seg" id="ctm"><button data-v="d">Diretti: vai dove punti</button><button data-v="s">Sterzo: su avanti, giù retro</button></span></label>
+ <label id="orow">Schermo<span class="seg" id="ori"><button data-v="o">Orizzontale</button><button data-v="v">Come il telefono</button></span></label>
+ <label>Grafica<span class="seg" id="qual"><button data-v="auto">Auto 60 fps</button><button data-v="lite">Leggera</button><button data-v="4k">4K</button></span></label>
+ <button class="m" id="oc">Fatto</button></div></div>
+<div id="wait" class="big" hidden><span id="wt"></span></div><div id="toast" role="status"></div>
+</div>
+<script type="module" src="game.js"></script></body></html>
