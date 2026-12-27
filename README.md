@@ -19,6 +19,13 @@ Aprire `index.html` con un doppio clic non funziona: i browser bloccano i moduli
 - Il collegamento è diretto tra i giocatori (WebRTC). Per trovarsi usano il servizio gratuito di PeerJS, che è di terzi e non ha garanzie.
 - Con alcune reti mobili o aziendali il collegamento diretto può fallire. Di solito basta passare al Wi-Fi.
 
+## Installarlo sul telefono
+
+- Android: apri il link in Chrome (non nella finestra che si apre dentro un'altra app) e tocca *Installa* nel menu del gioco.
+- iPhone: apri il link in Safari, *Condividi > Aggiungi alla schermata Home*.
+
+Una volta installato parte a schermo intero, in orizzontale, e da solo funziona anche senza rete.
+
 ## Comandi
 
 | | Telefono | Tastiera |
@@ -36,6 +43,8 @@ Capriola: due salti con la levetta spinta. Levetta appena indietro: indietreggi 
 - `index.html` interfaccia
 - `game.js` motore, fisica, partite, torneo, online. Statistiche e hitbox degli animali sono nell'elenco `KIND`
 - `beast.js` pelo, pelle, animazioni, skin e accessori
+- `manifest.json`, `sw.js`, `i/` installazione e icone
+- `f/` font Barlow (licenza OFL)
 - `m/` modelli 3D, `c/` ritratti, `lib/` three.js 0.160 e PeerJS (licenza MIT)
 
 I progressi (bacche, sblocchi, coppe) restano nel browser di ciascuno. Se cambi dispositivo o cancelli i dati del browser, si riparte da zero.
