@@ -70,9 +70,38 @@ function hatMesh(k){const g=new T.Group(),a=(geo,m,x=0,y=0,z=0,rx=0,rz=0)=>{cons
  if(k===7)a(new T.TorusGeometry(.85,.1,12,40),new T.MeshBasicMaterial({color:new T.Color(3.2,2.3,.8)}),0,.95,0,PI/2+.12);
  if(k===8){const m=std(0xf2b632,{metalness:.95,roughness:.22,side:T.DoubleSide,envMapIntensity:1.6});a(new T.CylinderGeometry(.95,.86,.4,40,1,true),m,0,.2);a(new T.TorusGeometry(.87,.07,8,40),m,0,.02,0,PI/2);for(let i=0;i<8;i++){const an=i/8*PI*2,x=Math.cos(an)*.95,z=Math.sin(an)*.95;a(new T.ConeGeometry(.2,.62,4),m,x,.64,z);a(new T.SphereGeometry(.09,10,8),std(i%2?0xd21f3c:0x1f6fd2,{roughness:.1}),x,.98,z);a(new T.SphereGeometry(.08,10,8),std(0xd21f3c,{roughness:.1}),x*.97,.2,z*.97)}}
  return g}
+
+/* ---------- la mossa di ogni animale: c carica, k colpo, g giro completo (0-1), S lato ----------
+   F/H zampe davanti/dietro [spalla, gomito, polso, apertura] in carica e nel colpo. A aggiunge una rotazione, R impenna. o muove tutto il corpo */
+export const MOSSE={
+squalo:['di pinna',(r,c,k,g,S,o)=>{o.y=S*(-.95*c+1.15*k);o.z=S*(.35*c-.75*k);o.py=.35*k;o.cy=-.28;r.A(S>0?'pcL':'pcR',-.5*k,S*(.5*c-1.0*k),S*(1.0*c+.35*k));r.A(S>0?'pcR':'pcL',0,0,-S*.5*k);r.A('hd',0,S*.4*k,0);for(const n of['t1','t2','t3'])r.A(n,0,S*(.25*c-.35*k),0)}],
+tigre:['con due zampe',(r,c,k,g,S,o)=>{r.R(.95*c+.38*k);r.F('L',[-1.5,1.5,.6,.25],[-1.35,.05,-.35,-.12]);r.F('R',[-1.5,1.5,.6,.25],[-1.35,.05,-.35,-.12]);o.pz=.55*k-.15*c;r.A('nk',.35*c,0,0);r.A('hd',.25*c-.1*k,0,0)}],
+volpe:['di coda',(r,c,k,g,S,o)=>{o.y=S*PI*2*g;o.py=.35*(c+k);for(let i=1;i<6;i++)r.A('t'+i,-.12*k,S*(.35*c-.3*k),0);r.F('L',[.35,.3,0,.25],[.5,.2,0,.4]);r.F('R',[.35,.3,0,.25],[.5,.2,0,.4]);r.A('hd',0,S*.5*k,0)}],
+lupo:['a morsi',(r,c,k,g,S,o)=>{o.pz=.6*k-.2*c;o.z=S*.22*k;r.C(.5*c);r.A('nk',.55*c-.35*k,S*(-.35*c+.45*k),0);r.A('hd',.15*c-.55*k,S*(-.3*c+.4*k),S*.5*k);r.A('ch',.15*c-.12*k,0,0)}],
+panda:['di pancia',(r,c,k,g,S,o)=>{r.R(1.05*c+1.2*k);o.pz=-.2*c+.75*k;o.py=-.05*c+.12*k;for(const n of['L','R'])r.F(n,[-1.0,.9,.3,.7],[-.35,.5,.2,1.25]);r.A('sp',.2*c-.3*k,0,0);r.A('nk',.6*(c+k),0,0);r.A('hd',.3*(c+k),0,0)}],
+coniglio:['a zampe unite',(r,c,k,g,S,o)=>{o.x=-1.15*k-.35*c;o.py=.35*c+.75*k;o.pz=.2*k;for(const n of['L','R']){r.H(n,[-.9,2.1,-1,.1],[-1.55,-.75,.55,.12]);r.F(n,[.3,.8,.3,.2],[.6,.9,.4,.4])}r.A('nk',.5*k,0,0);r.A('hd',.4*k,0,0);r.A('eaL',-.5*k,0,0);r.A('eaR',-.5*k,0,0)}],
+cinghiale:['di zanne',(r,c,k,g,S,o)=>{r.C(.6*c);o.pz=.5*k;o.x=.22*c-.28*k;o.py=.2*k;r.A('nk',.6*c-.75*k,0,0);r.A('hd',.4*c-.7*k,S*.25*k,S*.35*k)}],
+husky:['in tuffo',(r,c,k,g,S,o)=>{o.x=-.3*c+.12*k;o.pz=.9*k-.2*c;o.py=.25*c+.35*k;for(const n of['L','R']){r.F(n,[-1.2,1.4,.5,.1],[.95,.15,.1,.12]);r.H(n,[-.7,1.3,-.6,.05],[1.05,.1,.2,.1])}r.A('nk',.3*c-.1*k,0,0);r.A('hd',.35*c+.25*k,0,0)}],
+toro:['di corna',(r,c,k,g,S,o)=>{r.C(.5*c);o.pz=.65*k-.3*c;r.A('nk',.75*c+.15*k,0,0);r.A('hd',.75*c-.55*k,S*(-.3*c+.45*k),S*.3*k);r.F(S>0?'L':'R',[-.8,1.4,.6,0],[.3,.1,0,0])}],
+zebra:['scalciando',(r,c,k,g,S,o)=>{const q=r.ss(.04,.3,g)*(1-r.ss(.72,.98,g));o.y=S*PI*q;o.x=-S*0+.55*k*q;o.py=.25*k;for(const n of['L','R']){r.H(n,[-.85,1.7,-.7,.05],[1.55,.0,.25,.1]);r.F(n,[-.1,.1,0,.05],[-.55,.05,-.1,.1])}r.A('nk',.45*k,0,0);r.A('hd',.2*k,S*.5*k,0);r.A('t1',-.6*k,0,0)}],
+ariete:['di testa',(r,c,k,g,S,o)=>{r.R(.95*c-.12*k);for(const n of['L','R'])r.F(n,[-.9,1.9,.8,.1],[-.35,.2,-.1,.1]);o.pz=-.2*c+.8*k;r.A('nk',.6*c+.6*k,0,0);r.A('hd',.5*c+.45*k,0,0)}],
+leone:['con la zampata',(r,c,k,g,S,o)=>{const a=S>0?'L':'R',b=S>0?'R':'L';r.R(1.05*c+.6*k);o.pz=-.1*c+.7*k;o.py=.1*k;o.y=S*(.55*c-.6*k);o.z=S*(.1*c-.2*k);r.F(a,[-2.2,.9,.5,.95],[-1.05,.05,-.5,-.55]);r.F(b,[-.7,1.3,.6,.25],[-.8,1.1,.5,.3]);r.A('nk',.35*c+.1*k,-S*.2*k,0);r.A('hd',.2*c,0,0)}],
+cervo:['di palchi',(r,c,k,g,S,o)=>{o.y=S*(-.3*c+.4*k);o.pz=.45*k;r.A('nk',.8*c+.35*k,S*(-.38*c+.7*k),0);r.A('hd',.55*c+.3*k,S*(-.2*c+.45*k),S*(-.3*c+.45*k));r.C(.3*c)}],
+ghepardo:['in scivolata',(r,c,k,g,S,o)=>{o.y=S*(.5*c+1.15*k);o.x=-.12*k;o.z=S*-.32*k;o.py=-.48*k-.1*c;o.pz=.6*k;for(const n of['L','R']){r.H(n,[-.6,1.2,-.4,.1],[-1.3,.1,.1,.25]);r.F(n,[-.3,.6,.2,.2],[.35,1.0,.3,.35])}r.A('nk',-.3*k,-S*.7*k,0);r.A('hd',0,-S*.35*k,0)}],
+orso:['di gancio',(r,c,k,g,S,o)=>{const a=S>0?'L':'R',b=S>0?'R':'L';r.R(1.2*c+1.05*k);o.py=.05*k;o.pz=.3*k;o.y=S*(.7*c-.85*k);r.F(a,[-1.0,.4,.2,1.45],[-1.35,.1,-.2,-.35]);r.F(b,[-.8,1.2,.4,.4],[-.3,1.0,.4,.6]);r.A('nk',.65*(c+k),0,0);r.A('hd',.4*(c+k),0,0)}],
+coccodrillo:['col giro della morte',(r,c,k,g,S,o)=>{o.z=S*PI*2*r.ss(.25,.85,g);o.pz=.7*k-.2*c;o.py=.5*k+.1*c;o.cy=-.78;r.A('jw',.75*c+.15*k,0,0);r.A('nk',-.2*c,0,0);r.A('hd',-.3*c,0,0);for(const n of['L','R']){r.F(n,[0,.1,0,.2],[.7,.1,0,.2]);r.H(n,[0,.1,0,.2],[.7,.1,0,.2])}}],
+elefante:['di proboscide',(r,c,k,g,S,o)=>{o.y=S*(-.35*c+.4*k);r.R(.08*k);r.A('nk',0,S*(-.25*c+.3*k),0);r.A('hd',-.08*c+.05*k,S*(-.45*c+.5*k),0);for(let i=1;i<6;i++)r.T('tr'+i,[-.45-(i<3?.15:0),S*-.35,0],[i<2?-.95:-.2,S*.32,0])}],
+ippopotamo:['di sedere',(r,c,k,g,S,o)=>{const q=r.ss(.03,.32,g)*(1-r.ss(.7,.98,g));o.y=S*PI*q;o.pz=.75*k;o.py=.15*c+.35*k;o.x=-.12*k*q;for(const n of['L','R']){r.H(n,[-.5,.9,-.3,.1],[.35,.3,-.2,.2]);r.F(n,[-.2,.3,.1,.05],[-.5,.3,.1,.15])}r.A('hd',0,S*.5*k,0);r.A('jw',.5*k,0,0)}],
+rinoceronte:['di corno',(r,c,k,g,S,o)=>{r.C(.4*c);o.pz=1.0*k-.35*c;o.x=.12*c-.3*k;o.py=.3*k;r.A('nk',.55*c-.45*k,0,0);r.A('hd',.55*c-.6*k,0,0);r.F('L',[-.5,1.2,.5,0],[-.9,1.0,.4,.1]);r.F('R',[.2,.1,0,0],[-.6,1.1,.4,.1])}],
+polare:['a martello',(r,c,k,g,S,o)=>{r.R(1.3*c+.55*k);o.pz=.45*k-.1*c;for(const n of['L','R'])r.F(n,[-2.5,.35,.1,.1],[-.75,.0,-.2,-.15]);r.A('sp',-.15*c+.3*k,0,0);r.A('nk',.5*c+.2*k,0,0);r.A('hd',.4*c+.1*k,0,0)}],
+pantera:['in giravolta',(r,c,k,g,S,o)=>{const a=S>0?'L':'R',b=S>0?'R':'L';o.y=-S*PI*2*g;r.R(.55*c+.5*k);o.py=.1*(c+k);o.pz=.35*k;r.F(a,[-1.2,1.3,.4,.6],[-1.2,.05,-.2,1.05]);r.F(b,[-.4,1.2,.4,.2],[-.2,1.1,.4,.2]);for(let i=1;i<6;i++)r.A('t'+i,0,S*.28*(c+k),0)}],
+nevi:['in rovesciata',(r,c,k,g,S,o)=>{o.x=-PI*2*r.ss(.08,.95,g);o.py=.3*c+.85*k;for(const n of['L','R'])r.F(n,[-1,1.8,.8,.1],[.4,.5,.2,.5]);r.H(S>0?'L':'R',[-1.2,1.9,-1,.05],[-1.3,.05,-.2,.05]);r.H(S>0?'R':'L',[-1.2,1.9,-1,.05],[.5,.8,-.4,.1]);for(let i=1;i<6;i++)r.A('t'+i,-.2*k,0,0)}],
+orca:['di coda',(r,c,k,g,S,o)=>{const q=r.ss(.03,.34,g)*(1-r.ss(.66,.98,g));o.y=S*PI*q;o.x=.45*c-.1*k;o.py=.5*c+.45*k;o.pz=.3*k;for(const n of['t1','t2','t3','t4'])r.A(n,.42*c-.5*k,0,0);r.A('pcL',0,0,.6*(c+k));r.A('pcR',0,0,-.6*(c+k))}],
+triceratopo:['di scudo',(r,c,k,g,S,o)=>{r.C(.45*c);o.pz=.8*k-.3*c;o.y=S*(-.4*c+.35*k);o.x=.14*c-.2*k;o.z=S*.15*k;r.A('nk',.45*c-.16*k,S*(-.25*c+.3*k),0);r.A('hd',.6*c-.22*k,S*(-.3*c+.45*k),S*.4*k)}]};
+const _q=()=>new T.Quaternion();let QA,QB,EU;
 export class Rig{
- constructor(j,o={}){this.j=j;this.u={wd:{value:V()},fm:{value:1},dn:{value:o.dn||46},tm:{value:o.team||new T.Color(0,0,0)},sk:{value:o.skin||0},stm:{value:0},tk:{value:o.team?(j.bones.some(b=>b.n==='pcL')?.3:.8):0}};const g=this.g=new T.Group();
-  this.b={};const bs=j.bones.map(b=>{const q=new T.Bone();q.name=b.n;const P=b.par>=0?j.bones[b.par].p:[0,0,0];q.position.set(b.p[0]-P[0],b.p[1]-P[1],b.p[2]-P[2]);q.userData.y=q.position.y;this.b[b.n]=q;return q});j.bones.forEach((b,i)=>b.par>=0?bs[b.par].add(bs[i]):g.add(bs[i]));
+ constructor(j,o={}){this.j=j;this.id=o.id;this.dm=-1;this.u={wd:{value:V()},fm:{value:1},dn:{value:o.dn||46},tm:{value:o.team||new T.Color(0,0,0)},sk:{value:o.skin||0},stm:{value:0},tk:{value:o.team?(j.bones.some(b=>b.n==='pcL')?.3:.8):0}};const g=this.g=new T.Group();
+  this.b={};const bs=j.bones.map(b=>{const q=new T.Bone();q.name=b.n;const P=b.par>=0?j.bones[b.par].p:[0,0,0];q.position.set(b.p[0]-P[0],b.p[1]-P[1],b.p[2]-P[2]);q.userData.y=q.position.y;this.b[b.n]=q;return q});this.roots=[];j.bones.forEach((b,i)=>{if(b.par>=0)bs[b.par].add(bs[i]);else{g.add(bs[i]);bs[i].userData.p0=bs[i].position.clone();this.roots.push(bs[i])}});
   this.skin=j.skin;this.shark=j.skin==='wet';this.vert=!!o.vert;this.croc=!!this.b.jw;g.updateMatrixWorld(true);const sk=this.skel=new T.Skeleton(bs),add=(geo,mat)=>{const m=new T.SkinnedMesh(geo,mat);m.bind(sk,new T.Matrix4());m.frustumCulled=false;m.receiveShadow=true;g.add(m);return m};
   this.mats=[bodyMat(this.u,j.skin)];const m=this.body=add(j.geo,this.mats[0]);m.castShadow=true;if(!this.skin){this.mats.push(furMat(this.u));this.fur=add(j.shell,this.mats[1])}
   const e=j.eye,em=eyeMat(e),hp=j.bones.find(b=>b.n==='hd').p,sp=new T.SphereGeometry(1,30,20),lg=new T.SphereGeometry(1.06,18,8,0,PI*2,0,PI/2),lm=new T.MeshStandardMaterial({color:0x1a1310,roughness:.6,side:T.DoubleSide});this.mats.push(em,lm);this.lids=[];
@@ -81,8 +110,21 @@ export class Rig{
  kick(k=1){if(this.ht<=.25){this.ht=1;this.hk=k;this.hs=-this.hs}}
  land(k){this.crv+=k*9}
  /* st: speed,on,vy,turn(-1..1),look{y,p},skid(0..1),boost,flip(0..1 o <0),kind,cele */
- set(n,x,y=0,z=0){const e=this.b[n];if(!e)return;const p=this.prev[n]??=[x,y,z],q=this.q_;p[0]+=(x-p[0])*q;p[1]+=(y-p[1])*q;p[2]+=(z-p[2])*q;e.rotation.set(p[0],p[1],p[2])}
- pose(dt,st){const B=this.b,E=r=>1-exp(-dt*r),t=this.t+=dt,v=st.speed;this.u.stm.value=t;this.wearT(dt,v,st);this.q_=E(34);const k=this.k=lp(this.k,cl(v/24),E(11));this.air=lp(this.air,st.on?0:1,E(13));const a=this.air;this.turn=lp(this.turn,cl(st.turn||0,-1,1),E(9));const tn=this.turn;
+ set(n,x,y=0,z=0){const e=this.b[n];if(!e)return;const p=this.prev[n]??=[x,y,z],q=this.q_;p[0]+=(x-p[0])*q;p[1]+=(y-p[1])*q;p[2]+=(z-p[2])*q;const m=this.mt?.[n],a=this.ma?.[n];let X=p[0],Y=p[1],Z=p[2];if(m){X+=(m[0]-X)*m[3];Y+=(m[1]-Y)*m[3];Z+=(m[2]-Z)*m[3]}if(a){X+=a[0];Y+=a[1];Z+=a[2]}e.rotation.set(X,Y,Z)}
+ /* mossa: mp avanza da 0 a 1. Le rotazioni finiscono in set(), il corpo intero ruota dalle ossa radice */
+ ss(a,b,x){x=cl((x-a)/(b-a));return x*x*(3-2*x)}
+ A(n,x,y,z){const m=this.ma[n]??=[0,0,0];m[0]+=x;m[1]+=y;m[2]+=z}
+ T(n,a,b){const w=this.mc+this.mk;if(w<.001)return;this.mt[n]=[0,1,2].map(i=>(a[i]*this.mc+b[i]*this.mk)/w).concat(min(1,w))}
+ LG(o,s,a,b){const S=s==='L'?1:-1;this.T(o+1+s,[a[0],0,S*a[3]],[b[0],0,S*b[3]]);this.T(o+2+s,[a[1],0,0],[b[1],0,0]);this.T(o+3+s,[a[2],0,0],[b[2],0,0])}
+ F(s,a,b){this.LG('f',s,a,b)}H(s,a,b){this.LG('h',s,a,b)}
+ R(q){this.A('hip',-q,0,0);for(const s of['L','R']){this.A('h1'+s,q*.8,0,0);this.A('h3'+s,q*.15,0,0)}}
+ C(q){for(const s of['L','R']){this.A('f1'+s,.6*q,0,0);this.A('f2'+s,-.8*q,0,0);this.A('h1'+s,-.5*q,0,0);this.A('h2'+s,.9*q,0,0)}}
+ demo(){this.dm=0;this.hs=-this.hs}
+ pose(dt,st){let p=st.mv>=0?st.mv:-1;if(p<0&&this.dm>=0){this.dm+=dt/.8;if(this.dm>=1)this.dm=-1;else p=this.dm}this.ma=null;this.mt=null;const M=p>=0&&p<1&&MOSSE[this.id];const o={x:0,y:0,z:0,py:0,pz:0};
+  if(M){this.ma={};this.mt={};this.mc=this.ss(0,.2,p)*(1-this.ss(.22,.38,p));this.mk=this.ss(.22,.38,p)*(1-this.ss(.56,.97,p));M[1](this,this.mc,this.mk,this.ss(.05,.8,p),this.hs,o)}
+  this.pose0(dt,st);QA??=_q();QB??=_q();EU??=new T.Euler();
+  for(const b of this.roots){const r=b.userData.p0;b.position.x=r.x;b.position.z=r.z;if(!M)continue;QA.setFromEuler(EU.set(o.x,o.y,o.z,'YXZ'));const cy=o.cy||0;b.position.y-=cy;b.position.applyQuaternion(QA);b.position.y+=o.py+cy;b.position.z+=o.pz;b.quaternion.premultiply(QA)}}
+ pose0(dt,st){const B=this.b,E=r=>1-exp(-dt*r),t=this.t+=dt,v=st.speed;this.u.stm.value=t;this.wearT(dt,v,st);this.q_=E(34);const k=this.k=lp(this.k,cl(v/19),E(14));this.air=lp(this.air,st.on?0:1,E(13));const a=this.air;this.turn=lp(this.turn,cl(st.turn||0,-1,1),E(9));const tn=this.turn;
   const fl=st.flip>=0?st.flip:-1,tuck=fl>=0?cl(sin(cl((fl-.02)/.86)*PI)*1.5):0;this.tk=lp(this.tk,tuck,E(22));const u=this.tk;this.sk=lp(this.sk,st.on?st.skid||0:0,E(12));const sk=this.sk;this.bo=lp(this.bo,st.boost?1:0,E(8));const bo=this.bo;this.ce=lp(this.ce,st.cele?1:0,E(5));const ce=this.ce;
   /* accovacciata a molla: atterraggi, partenze */this.crv+=((0-this.cr)*170-this.crv*15)*dt;this.cr=cl(this.cr+this.crv*dt,-.25,1);const cr=max(0,this.cr)+sk*.45;
   this.ht=max(0,this.ht-dt*3.3);const h=this.ht>0?sin((1-this.ht)**.6*PI):0,hs=this.hs;

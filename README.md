@@ -31,12 +31,13 @@ Una volta installato parte a schermo intero, in orizzontale, e da solo funziona 
 | | Telefono | Tastiera |
 |---|---|---|
 | Muovi | levetta | WASD o frecce |
+| Tira: la mossa del tuo animale, verso la levetta o verso la porta | Tira | F, E o Invio |
 | Salta, tieni premuto per andare più su | Salta | Spazio |
 | Scatto, anche in aria verso la palla | Scatto | Maiusc |
 | Telecamera | icona in alto | C |
 | Pausa | icona in alto | P o Esc |
 
-Capriola: due salti con la levetta spinta. Levetta appena indietro: indietreggi guardando la palla.
+La telecamera guarda sempre la porta avversaria, quindi la levetta punta sempre nello stesso verso. L'icona in alto la cambia. Secondo salto vicino alla palla: tiro al volo.
 
 ## File
 
