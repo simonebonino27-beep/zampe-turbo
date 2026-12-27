@@ -37,7 +37,9 @@ Una volta installato parte a schermo intero, in orizzontale, e da solo funziona 
 | Telecamera | icona in alto | C |
 | Pausa | icona in alto | P o Esc |
 
-La telecamera guarda sempre la porta avversaria, quindi la levetta punta sempre nello stesso verso. L'icona in alto la cambia. Secondo salto vicino alla palla: tiro al volo.
+La telecamera guarda sempre la porta avversaria, quindi la levetta punta sempre nello stesso verso. L'icona in alto la cambia. Con la levetta spinta il salto è un balzo in avanti, da fermo è verticale. Secondo salto vicino alla palla: tiro al volo.
+
+Supplementari: un minuto, chi segna vince. Se resta pari passa chi ha tirato di più in porta.
 
 ## File
 
